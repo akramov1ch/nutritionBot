@@ -1,0 +1,5 @@
+nutrition_bot/google_creds.json
+nutrition_bot/.env
+nutrition_bot/venv/
+__pycache__/
+*.pyc

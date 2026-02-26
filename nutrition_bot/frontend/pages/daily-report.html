@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yuksalish – Kunlik Hisobot</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #F07820;
+            --orange-light: #FF9840;
+            --orange-dark: #C85F10;
+            --orange-bg: #FFF5EC;
+            --orange-faint: #FEF0E3;
+            --dark: #1A1208;
+            --text: #3D2B0E;
+            --muted: #A07850;
+            --white: #FFFFFF;
+            --border: #F2D9C0;
+            --success: #2ECC71;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(240, 120, 32, 0.12);
+            --shadow-lg: 0 8px 40px rgba(240, 120, 32, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #F9F0E8;
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 15px;
+        }
+
+        /* ── TOP NAV ── */
+        .topnav {
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            box-shadow: 0 2px 12px rgba(240, 120, 32, 0.10);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+            font-size: 17px;
+            color: var(--orange);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+
+        .nav-btn.outline {
+            background: var(--orange-faint);
+            color: var(--orange);
+            border: 1.5px solid var(--border);
+        }
+
+        .nav-btn.outline:hover {
+            background: var(--orange);
+            color: #fff;
+        }
+
+        .nav-btn.danger {
+            background: #FFF0F0;
+            color: #E74C3C;
+            border: 1.5px solid #FFCDD2;
+        }
+
+        .nav-btn.danger:hover {
+            background: #E74C3C;
+            color: #fff;
+        }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            background: linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 100%);
+            padding: 20px 16px 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: -20px;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.10);
+        }
+
+        .page-header::after {
+            content: '';
+            position: absolute;
+            right: 40px;
+            bottom: -40px;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .page-header h1 {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.3px;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 12.5px;
+            margin-top: 2px;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .print-btn {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background .2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .print-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        /* ── STATS ROW ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 14px 16px 0;
+            margin-top: -18px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 13px 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform .15s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.orange {
+            background: var(--orange-faint);
+        }
+
+        .stat-icon.blue {
+            background: #EEF4FF;
+        }
+
+        .stat-val {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--orange);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 10.5px;
+            color: var(--muted);
+            font-weight: 600;
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+
+        /* ── META CARDS ── */
+        .meta-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 10px 16px 0;
+        }
+
+        .meta-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .meta-card .meta-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .meta-card .meta-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        /* ── SECTIONS ── */
+        .section {
+            padding: 14px 16px 0;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ── FILTER ── */
+        .filter-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .filter-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .form-group input[type="date"],
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            font-family: 'Nunito', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            background: var(--orange-faint);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            -webkit-appearance: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 3px rgba(240, 120, 32, 0.12);
+        }
+
+        .filter-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px;
+            border-radius: 11px;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all .2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--orange), var(--orange-light));
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(240, 120, 32, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(240, 120, 32, 0.45);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: var(--orange-faint);
+            color: var(--orange);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--orange);
+            color: #fff;
+        }
+
+        /* ── TABLE ── */
+        .table-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 14px 16px 10px;
+            border-bottom: 1.5px solid var(--border);
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        thead tr {
+            background: var(--orange-faint);
+        }
+
+        th {
+            padding: 11px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--orange-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #F5E8D8;
+            color: var(--text);
+            font-weight: 600;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--orange-faint);
+            transition: background .15s;
+        }
+
+        .td-num {
+            font-weight: 800;
+            color: var(--orange);
+            font-size: 15px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .badge-orange {
+            background: var(--orange-faint);
+            color: var(--orange);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* ── DOWNLOAD ── */
+        .download-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .dl-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 13px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all .2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .dl-word {
+            background: #EEF4FF;
+            color: #2563EB;
+            border: 1.5px solid #BFDBFE;
+        }
+
+        .dl-word:hover {
+            background: #2563EB;
+            color: #fff;
+            border-color: #2563EB;
+        }
+
+        .dl-pdf {
+            background: #FFF0F0;
+            color: #DC2626;
+            border: 1.5px solid #FECACA;
+        }
+
+        .dl-pdf:hover {
+            background: #DC2626;
+            color: #fff;
+            border-color: #DC2626;
+        }
+
+        /* ── SIGNATURES ── */
+        .sig-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sig-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sig-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--orange-faint);
+            border: 2.5px solid var(--orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .sig-info {
+            flex: 1;
+        }
+
+        .sig-role {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .sig-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 1px;
+        }
+
+        .sig-badge {
+            background: #EDFAF3;
+            color: #16A34A;
+            border: 1.5px solid #BBF7D0;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* ── LOADING ── */
+        .loading-bar {
+            height: 3px;
+            background: linear-gradient(90deg, var(--orange), var(--orange-light), var(--orange));
+            background-size: 200%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 3px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .loading-bar.active {
+            display: block;
+        }
+
+        @keyframes shimmer {
+            from {
+                background-position: 200% 0;
+            }
+
+            to {
+                background-position: 0 0;
+            }
+        }
+
+        .spacer {
+            height: 32px;
+        }
+
+        /* ── PRINT ── */
+        @media print {
+
+            .topnav,
+            .print-btn,
+            .filter-card,
+            .download-row,
+            .nav-actions {
+                display: none !important;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            .page-header {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .stat-card,
+            .meta-card,
+            .table-card,
+            .sig-card {
+                box-shadow: none;
+                border: 1px solid #eee;
+            }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (min-width: 480px) {
+            .filter-grid {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .filter-grid .form-group {
+                flex: 1;
+                min-width: 140px;
+            }
+
+            .sig-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .sig-grid .sig-card:last-child {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 360px) {
+
+            .stats-row,
+            .meta-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .stat-val {
+                font-size: 20px;
+            }
+
+            .nav-btn .btn-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP NAV -->
+    <nav class="topnav">
+        <a class="brand" href="#">
+            <svg width="30" height="26" viewBox="0 0 60 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M0 0 C10 0 18 8 18 18 L18 32 C18 40 24 46 30 52 C36 46 42 40 42 32 L42 18 C42 8 50 0 60 0 L50 0 C46 0 42 4 42 10 L42 32 C42 38 36 44 30 48 C24 44 18 38 18 32 L18 10 C18 4 14 0 10 0 Z"
+                    fill="#F07820" />
+            </svg>
+            Yuksalish
+        </a>
+        <div class="nav-actions">
+            <button class="nav-btn outline" id="btnHome">🏠 <span class="btn-text">Bosh sahifa</span></button>
+            <button class="nav-btn danger" id="btnLogout">🚪 <span class="btn-text">Chiqish</span></button>
+        </div>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="header-row">
+            <div>
+                <h1>📊 Kunlik Hisobot</h1>
+                <p id="headerSub">Filial va sana bo'yicha hisobot</p>
+            </div>
+            <button class="print-btn" onclick="window.print()">🖨 Chop etish</button>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon orange">📦</div>
+            <div>
+                <div class="stat-val" id="stat-products">0</div>
+                <div class="stat-label">Mahsulot turlari</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blue">👥</div>
+            <div>
+                <div class="stat-val" id="stat-students">0</div>
+                <div class="stat-label">O'quvchilar</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- META INFO -->
+    <div class="meta-row">
+        <div class="meta-card">
+            <div class="meta-top">🍽 Filial</div>
+            <div class="meta-val" id="meta-filial">—</div>
+        </div>
+        <div class="meta-card">
+            <div class="meta-top">📅 Sana</div>
+            <div class="meta-val" id="meta-sana">—</div>
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="section">
+        <div class="section-title">≡ Filtrlash</div>
+        <div class="filter-card">
+            <div class="loading-bar" id="loadingBar"></div>
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label>📅 Sana</label>
+                    <input type="date" id="filterDate" />
+                </div>
+                <div class="form-group">
+                    <label>🏫 Filial</label>
+                    <select id="filterFilial">
+                        <option value="">— Yuklanmoqda —</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-btn-row">
+                <button class="btn btn-primary" onclick="qidirish()">🔍 Qidirish</button>
+                <button class="btn btn-secondary" onclick="tozalash()">↺ Tozalash</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOWNLOAD -->
+    <div class="section">
+        <div class="section-title">📥 Yuklab olish</div>
+        <div class="download-row">
+            <button class="dl-btn dl-word" id="btnWord">📝 Word yuklash</button>
+            <button class="dl-btn dl-pdf" id="btnPdf">📄 PDF yuklash</button>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="section">
+        <div class="section-title">📋 Mahsulotlar ro'yxati</div>
+        <div class="table-card">
+            <div class="table-header">
+                <span>Mahsulotlar</span>
+                <span class="badge badge-orange" id="count-badge">0 ta</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Mahsulot nomi</th>
+                            <th>Kerak miqdor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📅</div>
+                                    <p>Sana tanlab "Qidirish" tugmasini bosing</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIGNATURES -->
+    <div class="section">
+        <div class="section-title">✍️ Imzolar</div>
+        <div class="sig-grid">
+            <div class="sig-card">
+                <div class="sig-icon">👨‍💼</div>
+                <div class="sig-info">
+                    <div class="sig-role">Xo'jalik mudiri</div>
+                    <div class="sig-name">________________</div>
+                </div>
+                <div class="sig-badge">✅ TOPSHIRDIM</div>
+            </div>
+            <div class="sig-card">
+                <div class="sig-icon">👨‍🍳</div>
+                <div class="sig-info">
+                    <div class="sig-role">Oshxona xodimi</div>
+                    <div class="sig-name">________________</div>
+                </div>
+                <div class="sig-badge">✅ ISHLATAMAN</div>
+            </div>
+            <div class="sig-card">
+                <div class="sig-icon">👩‍⚕️</div>
+                <div class="sig-info">
+                    <div class="sig-role">Hamshira</div>
+                    <div class="sig-name">________________</div>
+                </div>
+                <div class="sig-badge">✅ SIFATLI EKAN</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <script>
+        // ─── AUTH ────────────────────────────────────────────────
+        const username = localStorage.getItem('yuksalish_username') || '';
+        const branchName = localStorage.getItem('yuksalish_branch_name') || '';
+        if (!localStorage.getItem('yuksalish_token')) {
+            window.location.href = '/pages/login.html';
+        }
+
+        document.getElementById('btnHome').onclick = () => { window.location.href = '/pages/dashboard.html'; };
+        document.getElementById('btnLogout').onclick = () => { localStorage.clear(); window.location.href = '/pages/login.html'; };
+
+        // ─── INIT ────────────────────────────────────────────────
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('filterDate').value = today;
+
+        // Filial select: faqat o'z filiali
+        const sel = document.getElementById('filterFilial');
+        if (branchName) {
+            sel.innerHTML = `<option value="${username}" selected>${branchName}</option>`;
+        } else {
+            sel.innerHTML = `<option value="${username}">—</option>`;
+        }
+
+        let currentDate = '';
+
+        // ─── QIDIRISH ────────────────────────────────────────────
+        async function qidirish() {
+            const date = document.getElementById('filterDate').value;
+            const loading = document.getElementById('loadingBar');
+            if (!date) { alert('Iltimos, sanani tanlang!'); return; }
+            currentDate = date;
+            loading.classList.add('active');
+
+            try {
+                const res = await fetch(`/api/daily-report?username=${encodeURIComponent(username)}&date=${date}`);
+                if (!res.ok) throw new Error(await res.text());
+                const data = await res.json();
+
+                // Statistika
+                document.getElementById('stat-products').textContent = data.items.length;
+                document.getElementById('stat-students').textContent = data.student_count;
+                document.getElementById('meta-filial').textContent = data.branch_name;
+                document.getElementById('meta-sana').textContent = data.date_uz;
+                document.getElementById('headerSub').textContent = `${data.branch_name} · ${data.date_uz}`;
+                document.getElementById('count-badge').textContent = data.items.length + ' ta';
+
+                renderTable(data.items, data.menu_count);
+            } catch (err) {
+                document.getElementById('tableBody').innerHTML = `
+        <tr><td colspan="3"><div class="empty-state">
+          <div class="empty-icon">❌</div>
+          <p>Xatolik: ${err.message}</p>
+        </div></td></tr>`;
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+
+        function renderTable(items, menuCount) {
+            const tbody = document.getElementById('tableBody');
+            if (!items || !items.length) {
+                const icon = menuCount === 0 ? '📅' : '📭';
+                const msg = menuCount === 0
+                    ? "Bu kun uchun <b>taomnoma kiritilmagan</b>"
+                    : "Taomnoma bor, lekin <b>retseptlar kiritilmagan</b>.<br>Botda 📖 Retseptlar bo'limiga o'ting.";
+                tbody.innerHTML = `<tr><td colspan="3"><div class="empty-state">
+        <div class="empty-icon">${icon}</div><p>${msg}</p></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = items.map((item, i) => `
+      <tr>
+        <td class="td-num">${i + 1}</td>
+        <td>${item.product}</td>
+        <td><span class="badge badge-orange">${parseFloat(item.amount).toFixed(2)} ${item.unit}</span></td>
+      </tr>`).join('');
+        }
+
+        function tozalash() {
+            document.getElementById('filterDate').value = today;
+            document.getElementById('tableBody').innerHTML = `
+      <tr><td colspan="3"><div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <p>Sana tanlab "Qidirish" tugmasini bosing</p>
+      </div></td></tr>`;
+            ['meta-filial', 'meta-sana'].forEach(id => document.getElementById(id).textContent = '—');
+            document.getElementById('stat-products').textContent = '0';
+            document.getElementById('stat-students').textContent = '0';
+            document.getElementById('count-badge').textContent = '0 ta';
+            document.getElementById('headerSub').textContent = "Filial va sana bo'yicha hisobot";
+            currentDate = '';
+        }
+
+        // ─── YUKLAB OLISH ────────────────────────────────────────
+        async function yuklaOl(type) {
+            if (!currentDate) { alert('Avval hisobotni yuklang!'); return; }
+            const url = `/api/daily-report/${type}?username=${encodeURIComponent(username)}&date=${currentDate}`;
+            const btn = type === 'pdf' ? document.getElementById('btnPdf') : document.getElementById('btnWord');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '⏳ Yuklanmoqda...';
+            btn.disabled = true;
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(await res.text());
+                const blob = await res.blob();
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `hisobot_${branchName}_${currentDate}.${type === 'pdf' ? 'pdf' : 'docx'}`;
+                a.click();
+                URL.revokeObjectURL(a.href);
+            } catch (err) {
+                alert('Xato: ' + err.message);
+            } finally {
+                btn.innerHTML = orig;
+                btn.disabled = false;
+            }
+        }
+
+        document.getElementById('btnWord').onclick = () => yuklaOl('docx');
+        document.getElementById('btnPdf').onclick = () => yuklaOl('pdf');
+
+        // ─── AUTO LOAD ───────────────────────────────────────────
+        qidirish();
+    </script>
+</body>
+
+</html>

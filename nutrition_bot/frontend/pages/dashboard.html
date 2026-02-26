@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yuksalish Maktabi | Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+  <link rel="stylesheet" href="../css/theme.css" />
+  <style>
+    /* Jadval uchun qo'shimcha stillar */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      color: var(--text);
+    }
+
+    .summary-table th {
+      background: rgba(217, 130, 43, 0.15);
+      padding: 12px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+      font-size: 13px;
+      color: var(--brand2);
+      text-transform: uppercase;
+    }
+
+    .summary-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .summary-table tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .qty-cell {
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .unit-cell {
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="logo" src="/assets/logo.svg" alt="Logo" />
+        <div>
+          <div class="title"><span>Yuksalish</span> <span class="accent">Maktabi</span></div>
+          <div class="sub">Ovqat rejasi va mahsulotlar hisoblagichi</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-primary" id="goReportBtn">📋 Kunlik Hisobot</button>
+        <button class="btn btn-ghost" id="logoutBtn">Chiqish</button>
+        <div id="user-avatar"
+          style="height:38px;width:38px;border-radius:999px;background:var(--panel2);border:1px solid var(--border);display:grid;place-items:center;color:var(--brand2);font-weight:900;">
+          U</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="grid grid-2">
+      <!-- Chap tomon: Parametrlar -->
+      <div class="grid" style="gap:16px; align-self: start;">
+        <div class="card card-pad">
+          <h2 class="h2">Reja parametrlari</h2>
+          <div style="height:14px"></div>
+          <div class="grid" style="gap:12px;">
+            <div class="field">
+              <label>Davr turi</label>
+              <select id="period-type" class="select">
+                <option value="day">Bir kunlik reja</option>
+                <option value="range">Maxsus sana oralig'i</option>
+              </select>
+            </div>
+            <div id="date-grid" class="grid" style="grid-template-columns:1fr; gap:12px;">
+              <div class="field">
+                <label id="start-date-label">Sana</label>
+                <input type="date" id="start-date" class="input" />
+              </div>
+              <div class="field" id="end-date-container" style="display:none;">
+                <label>Tugash sanasi</label>
+                <input type="date" id="end-date" class="input" />
+              </div>
+            </div>
+            <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="field"><label>Nonushta</label><input type="number" id="count-nonushta" class="input"
+                  value="60" min="0" /></div>
+              <div class="field"><label>Tushlik</label><input type="number" id="count-tushlik" class="input" value="100"
+                  min="0" /></div>
+              <div class="field"><label>Tolma choy</label><input type="number" id="count-tolma_choy" class="input"
+                  value="100" min="0" /></div>
+              <div class="field"><label>Kechki ovqat</label><input type="number" id="count-kechki_ovqat" class="input"
+                  value="0" min="0" /></div>
+            </div>
+            <button id="btn-calc" class="btn btn-primary" style="width:100%;">📊 Hisoblash</button>
+            <div class="stats">
+              <div class="stat"><span>Kunlar</span> <b id="stat-days">0</b></div>
+              <div class="stat"><span>Jami o‘quvchi</span> <b id="stat-students">0</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- O'ng tomon: Natijalar -->
+      <div class="grid" style="gap:16px;">
+        <!-- Taomlar ro'yxati -->
+        <div class="card card-pad">
+          <h2 class="h2">Ovqat tarkibi</h2>
+          <div style="height:14px"></div>
+          <div id="results" class="grid" style="gap:18px;"></div>
+        </div>
+
+        <!-- JAMI MAHSULOTLAR JADVALI (RESULTS DAN TASHQARIDA) -->
+        <div id="products-summary-card" class="card card-pad" style="display:none; border-top: 4px solid var(--brand);">
+          <h2 class="h2">🛒 Kerakli Mahsulotlar (Umumiy)</h2>
+          <p class="p">Barcha taomlar uchun jami xom-ashyo miqdori</p>
+          <div style="height:14px"></div>
+          <div style="overflow-x: auto;">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>Mahsulot Nomi</th>
+                  <th>Umumiy Miqdor</th>
+                  <th>Birlik</th>
+                </tr>
+              </thead>
+              <tbody id="products-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">Modal</div>
+        <div id="modalClose" class="modal-close">&times;</div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth } from "../js/auth.js";
+    document.getElementById("logoutBtn").addEventListener("click", () => auth.logout());
+    document.getElementById("goReportBtn").onclick = () => {
+      window.location.href = "/pages/daily-report.html";
+    };
+  </script>
+  <script type="module" src="../js/app-dashboard.js"></script>
+</body>
+
+</html>

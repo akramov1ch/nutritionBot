@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="uz">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yuksalish Maktabi — Kirish</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      padding: 40px;
+    }
+
+    .row {
+      margin: 10px 0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    label {
+      width: 70px;
+    }
+
+    input,
+    select,
+    button {
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+
+    .msg {
+      margin-top: 12px;
+      white-space: pre-wrap;
+      color: #b00020;
+    }
+
+    .ok {
+      color: #0a7a22;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Yuksalish Maktabi</h1>
+  <div>Ovqat rejasi va mahsulotlar hisoblagichi</div>
+
+  <form id="loginForm" autocomplete="off">
+    <div class="row">
+      <label for="username">Login</label>
+      <input id="username" name="username" type="text" required />
+    </div>
+
+    <div class="row">
+      <label for="password">Parol</label>
+      <input id="password" name="password" type="password" required />
+    </div>
+
+    <div class="row">
+      <label for="role">Role</label>
+      <select id="role" name="role" required>
+        <option value="XOJALIK_MUDIRI">Xo'jalik Mudiri</option>
+        <option value="OSHXONA_XODIMI">Oshxona Xodimi</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <button type="submit">Kirish</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+  </form>
+
+  <script>
+    const API_BASE = ""; // same-origin (http://localhost:8000)
+    const msgEl = document.getElementById("msg");
+
+    function showMsg(text, ok = false) {
+      msgEl.textContent = text || "";
+      msgEl.className = "msg" + (ok ? " ok" : "");
+    }
+
+    function safeGet(obj, path, def = null) {
+      try {
+        return path.split(".").reduce((a, k) => a?.[k], obj) ?? def;
+      } catch { return def; }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showMsg("");
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("role").value;
+
+      if (!username || !password || !role) {
+        showMsg("Login, parol va role to'ldirilishi shart.");
+        return;
+      }
+
+      const payload = { username, password, role };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          showMsg("Login xato: " + JSON.stringify(data));
+          return;
+        }
+
+        // Moslashuvchan parse (backend turlicha format qaytarishi mumkin)
+        const token =
+          data.token ||
+          data.access_token ||
+          safeGet(data, "data.token") ||
+          safeGet(data, "data.access_token") ||
+          null;
+
+        const user =
+          data.user ||
+          data.profile ||
+          safeGet(data, "data.user") ||
+          safeGet(data, "data.profile") ||
+          {};
+
+        const roleFromRes =
+          user.role ||
+          data.role ||
+          safeGet(data, "data.role") ||
+          role;
+
+        const studentCount =
+          user.student_count ??
+          data.student_count ??
+          safeGet(data, "data.user.student_count") ??
+          safeGet(data, "data.student_count") ??
+          null;
+
+        if (!token) {
+          showMsg("Login OK, lekin token topilmadi. Response: " + JSON.stringify(data));
+          return;
+        }
+
+        localStorage.setItem("yuksalish_token", token);
+        localStorage.setItem("yuksalish_username", username);
+        localStorage.setItem("yuksalish_role", roleFromRes);
+
+        if (studentCount !== null && studentCount !== undefined) {
+          localStorage.setItem("yuksalish_student_count", String(studentCount));
+        }
+
+        showMsg("Muvaffaqiyatli! Dashboardga o'tyapmiz...", true);
+
+        // dashboard manzilingiz shu bo'lsa:
+        window.location.href = "/pages/dashboard.html";
+      } catch (err) {
+        showMsg("Tarmoq xatosi: " + String(err));
+      }
+    });
+  </script>
+</body>
+
+</html>
