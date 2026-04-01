@@ -80,4 +80,4 @@ async def hourly_sync_task():
     while True:
         await sync_students_from_sheets()
         # 3600 soniya = 1 soat
-        await asyncio.sleep(5)
+        await asyncio.sleep(3600)
